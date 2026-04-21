@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>YOUR STORE NAME</title>
+
+  <!-- ============================================================
+       ✏️  FONTS — change if you like, but these look great as-is
+       ============================================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+
+  <!-- Supabase JS (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    /* ============================================================
+       🎨  DESIGN TOKENS — tweak colours / radii here
+       ============================================================ */
+    :root {
+      --bg:           #f8f7f4;
+      --surface:      #ffffff;
+      --surface-2:    #f2f0ec;
+      --border:       #e8e4dd;
+      --text:         #1a1814;
+      --text-muted:   #6b6560;
+      --accent:       #2d6a4f;        /* ← main brand colour */
+      --accent-light: #d8f3dc;
+      --accent-dark:  #1b4332;
+      --danger:       #c0392b;
+      --danger-light: #fdf0ef;
+      --success:      #1b4332;
+      --success-light:#d8f3dc;
+      --shadow-sm:    0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md:    0 4px 16px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.04);
+      --shadow-lg:    0 12px 40px rgba(0,0,0,.10), 0 4px 12px rgba(0,0,0,.05);
+      --radius-sm:    8px;
+      --radius-md:    14px;
+      --radius-lg:    22px;
+      --radius-xl:    32px;
+      --font-display: 'DM Serif Display', Georgia, serif;
+      --font-body:    'DM Sans', system-ui, sans-serif;
+    }
+
+    /* ============================================================
+       BASE RESET
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ============================================================
+       LAYOUT HELPERS
+       ============================================================ */
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .section { padding: 96px 0; }
+    .section--tight { padding: 64px 0; }
+
+    /* ============================================================
+       TYPOGRAPHY
+       ============================================================ */
+    .display {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      line-height: 1.1;
+      letter-spacing: -.02em;
+    }
+    .headline {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      line-height: 1.2;
+    }
+    .overline {
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .lead {
+      font-size: 1.125rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: var(--radius-md);
+      font-family: var(--font-body);
+      font-size: .9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn--primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(45,106,79,.3);
+    }
+    .btn--primary:hover { background: var(--accent-dark); box-shadow: 0 6px 20px rgba(45,106,79,.35); }
+    .btn--secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn--secondary:hover { background: var(--surface-2); }
+    .btn--large { padding: 17px 36px; font-size: 1rem; border-radius: var(--radius-lg); }
+    .btn--full { width: 100%; justify-content: center; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; transform: none !important; }
+
+    /* ============================================================
+       HEADER / NAV
+       ============================================================ */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(248,247,244,.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .header__logo {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+    .header__logo span { color: var(--accent); }
+    .header__nav { display: flex; align-items: center; gap: 8px; }
+    .header__link {
+      font-size: .875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      transition: color .15s, background .15s;
+    }
+    .header__link:hover { color: var(--text); background: var(--surface-2); }
+
+    /* ============================================================
+       HERO
+       ============================================================ */
+    .hero {
+      background: linear-gradient(160deg, #f8f7f4 0%, #eef6f1 60%, #f8f7f4 100%);
+      padding: 96px 0 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 80% 50%, rgba(45,106,79,.07), transparent);
+      pointer-events: none;
+    }
+    .hero__inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+    .hero__badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-light);
+      color: var(--accent-dark);
+      border-radius: 100px;
+      padding: 5px 14px;
+      font-size: .8125rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+    .hero__badge::before { content: '●'; font-size: 8px; }
+    .hero__title { margin-bottom: 20px; }
+    .hero__desc { margin-bottom: 36px; }
+    .hero__actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero__visual {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      aspect-ratio: 4/3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      position: relative;
+    }
+    .hero__visual-inner {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #eef6f1 0%, #d8f3dc 50%, #f8f7f4 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 32px;
+      text-align: center;
+    }
+    .hero__visual-icon {
+      width: 72px;
+      height: 72px;
+      background: var(--accent);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 8px 24px rgba(45,106,79,.3);
+    }
+    .hero__visual-label {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+    .hero__visual-sub { font-size: .8125rem; color: var(--text-muted); }
+
+    /* Price badge */
+    .price-badge {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+      text-align: right;
+    }
+    .price-badge__label { font-size: .75rem; color: var(--text-muted); }
+    .price-badge__value {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      color: var(--accent);
+    }
+
+    /* ============================================================
+       BENEFITS
+       ============================================================ */
+    .benefits__grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 56px;
+    }
+    .benefit-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      transition: box-shadow .2s, transform .2s;
+    }
+    .benefit-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .benefit-card__icon {
+      width: 48px;
+      height: 48px;
+      background: var(--accent-light);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+    .benefit-card__title {
+      font-weight: 600;
+      font-size: 1.0625rem;
+      margin-bottom: 8px;
+    }
+    .benefit-card__desc { font-size: .9375rem; color: var(--text-muted); line-height: 1.65; }
+
+    /* ============================================================
+       HOW COD WORKS
+       ============================================================ */
+    .how-it-works { background: var(--surface); }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+      margin-top: 56px;
+      position: relative;
+    }
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 28px;
+      left: calc(16.66% + 24px);
+      right: calc(16.66% + 24px);
+      height: 2px;
+      background: linear-gradient(to right, var(--accent-light), var(--accent-light));
+      border-radius: 2px;
+    }
+    .step { text-align: center; position: relative; }
+    .step__num {
+      width: 56px;
+      height: 56px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      margin: 0 auto 20px;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 4px 14px rgba(45,106,79,.3);
+    }
+    .step__title { font-weight: 600; font-size: 1.0625rem; margin-bottom: 8px; }
+    .step__desc { font-size: .9375rem; color: var(--text-muted); line-height: 1.65; }
+
+    /* ============================================================
+       ORDER SECTION
+       ============================================================ */
+    .order-section { background: linear-gradient(180deg, #f8f7f4 0%, #eef6f1 100%); }
+    .order-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 32px;
+      align-items: start;
+      margin-top: 56px;
+    }
+
+    /* Form Card */
+    .form-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      box-shadow: var(--shadow-md);
+    }
+    .form-section-title {
+      font-size: .8125rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 28px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-section-title:first-child { margin-top: 0; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-label {
+      font-size: .875rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .form-label span { color: var(--danger); margin-left: 2px; }
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: .9375rem;
+      color: var(--text);
+      background: var(--bg);
+      transition: border-color .15s, box-shadow .15s;
+      outline: none;
+      appearance: none;
+    }
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(45,106,79,.12);
+      background: #fff;
+    }
+    .form-input.error,
+    .form-select.error,
+    .form-textarea.error { border-color: var(--danger); }
+    .form-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6560' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 38px;
+      cursor: pointer;
+    }
+    .form-textarea { resize: vertical; min-height: 90px; }
+    .field-error {
+      font-size: .8125rem;
+      color: var(--danger);
+      display: none;
+    }
+    .field-error.visible { display: block; }
+
+    /* Qty stepper */
+    .qty-stepper {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .qty-btn {
+      width: 42px;
+      height: 42px;
+      border: none;
+      background: transparent;
+      font-size: 1.25rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: background .15s, color .15s;
+      flex-shrink: 0;
+    }
+    .qty-btn:hover { background: var(--surface-2); color: var(--text); }
+    .qty-input {
+      flex: 1;
+      text-align: center;
+      border: none;
+      border-left: 1.5px solid var(--border);
+      border-right: 1.5px solid var(--border);
+      padding: 0;
+      height: 42px;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: var(--font-body);
+      color: var(--text);
+      background: transparent;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    /* Variant pills */
+    .variant-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .variant-pill {
+      padding: 8px 18px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: .875rem;
+      font-weight: 500;
+      cursor: pointer;
+      background: var(--bg);
+      transition: border-color .15s, background .15s, color .15s;
+      user-select: none;
+    }
+    .variant-pill.selected {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      color: var(--accent-dark);
+    }
+    .variant-pill:hover:not(.selected) { border-color: var(--accent); background: var(--surface-2); }
+
+    /* ============================================================
+       ORDER SUMMARY CARD
+       ============================================================ */
+    .summary-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 84px;
+    }
+    .summary-card__title {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .9375rem;
+      margin-bottom: 14px;
+    }
+    .summary-row--label { color: var(--text-muted); }
+    .summary-row--total {
+      font-weight: 700;
+      font-size: 1.125rem;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1.5px solid var(--border);
+      color: var(--accent);
+    }
+    .summary-divider { height: 1px; background: var(--border); margin: 16px 0; }
+    .cod-badge {
+      background: var(--accent-light);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      font-size: .875rem;
+      color: var(--accent-dark);
+      font-weight: 500;
+    }
+    .cod-badge__icon { font-size: 1.25rem; flex-shrink: 0; }
+
+    /* ============================================================
+       FAQ
+       ============================================================ */
+    .faq-list { margin-top: 56px; display: flex; flex-direction: column; gap: 16px; }
+    .faq-item {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .faq-question {
+      width: 100%;
+      background: none;
+      border: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 28px;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      text-align: left;
+      gap: 16px;
+      transition: background .15s;
+    }
+    .faq-question:hover { background: var(--surface-2); }
+    .faq-icon {
+      width: 28px;
+      height: 28px;
+      border: 1.5px solid var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform .2s, border-color .2s, color .2s;
+    }
+    .faq-item.open .faq-icon {
+      transform: rotate(45deg);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .3s ease, padding .3s ease;
+    }
+    .faq-item.open .faq-answer { max-height: 400px; }
+    .faq-answer-inner {
+      padding: 0 28px 22px;
+      font-size: .9375rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* ============================================================
+       BANNERS
+       ============================================================ */
+    .banner {
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: none;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 24px;
+      font-size: .9375rem;
+    }
+    .banner.visible { display: flex; }
+    .banner--success {
+      background: var(--success-light);
+      border: 1.5px solid rgba(45,106,79,.25);
+      color: var(--success);
+    }
+    .banner--error {
+      background: var(--danger-light);
+      border: 1.5px solid rgba(192,57,43,.2);
+      color: var(--danger);
+    }
+    .banner__icon { font-size: 1.25rem; flex-shrink: 0; margin-top: 1px; }
+    .banner__text { line-height: 1.6; font-weight: 500; }
+    .banner__text small { display: block; font-weight: 400; opacity: .85; margin-top: 2px; font-size: .875rem; }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .footer {
+      background: var(--text);
+      color: rgba(255,255,255,.65);
+      padding: 48px 0;
+    }
+    .footer__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer__logo {
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      color: #fff;
+    }
+    .footer__copy { font-size: .875rem; }
+    .footer__links { display: flex; gap: 24px; }
+    .footer__links a { font-size: .875rem; transition: color .15s; }
+    .footer__links a:hover { color: #fff; }
+
+    /* ============================================================
+       SECTION HEADINGS
+       ============================================================ */
+    .section-head { text-align: center; max-width: 620px; margin: 0 auto; }
+    .section-head .overline { margin-bottom: 12px; }
+    .section-head .headline { margin-bottom: 16px; }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 900px) {
+      .hero__inner { grid-template-columns: 1fr; gap: 40px; }
+      .hero__visual { display: none; }
+      .benefits__grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .steps::before { display: none; }
+      .order-grid { grid-template-columns: 1fr; }
+      .summary-card { position: static; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .section { padding: 64px 0; }
+      .header__nav .btn { display: none; }
+      .hero { padding: 64px 0 56px; }
+      .form-card { padding: 24px; }
+      .summary-card { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===========================================================
+       ⬆ HEADER
+       =========================================================== -->
+  <header class="header">
+    <div class="container">
+      <div class="header__inner">
+        <!-- ✏️ STORE_NAME -->
+        <a href="#" class="header__logo">YOUR <span>STORE NAME</span></a>
+        <nav class="header__nav">
+          <a href="#how-it-works" class="header__link">How COD Works</a>
+          <a href="#order" class="btn btn--primary" style="padding:9px 20px;font-size:.875rem;">Order Now →</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===========================================================
+       🦸 HERO
+       =========================================================== -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero__inner">
+        <div class="hero__content">
+          <div class="hero__badge">Available Now — Free Delivery</div>
+          <!-- ✏️ PRODUCT_NAME -->
+          <h1 class="display hero__title">YOUR<br><em>PRODUCT NAME</em></h1>
+          <!-- ✏️ PRODUCT_DESCRIPTION -->
+          <p class="lead hero__desc">YOUR PRODUCT DESCRIPTION — Write a short, compelling sentence here that explains what your product does and why it's worth buying. Keep it under 30 words.</p>
+          <div class="hero__actions">
+            <a href="#order" class="btn btn--primary btn--large">Order Now — Pay on Delivery</a>
+            <a href="#how-it-works" class="btn btn--secondary btn--large">How It Works</a>
+          </div>
+        </div>
+
+        <div class="hero__visual">
+          <div class="hero__visual-inner">
+            <div class="hero__visual-icon">🛍️</div>
+            <!-- ✏️ PRODUCT_NAME (repeated for visual card) -->
+            <div class="hero__visual-label">YOUR PRODUCT NAME</div>
+            <div class="hero__visual-sub">Premium Quality · Fast Delivery</div>
+          </div>
+          <div class="price-badge">
+            <div class="price-badge__label">Starting from</div>
+            <!-- ✏️ PRICE_PER_UNIT / CURRENCY -->
+            <div class="price-badge__value" id="hero-price">$49</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+       ✅ BENEFITS
+       =========================================================== -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="overline">Why Choose Us</p>
+        <h2 class="headline">Everything you need,<br>nothing you don't.</h2>
+      </div>
+      <div class="benefits__grid">
+
+        <!-- ✏️ BENEFIT 1 — change icon, title, description -->
+        <div class="benefit-card">
+          <div class="benefit-card__icon">🚚</div>
+          <div class="benefit-card__title">Fast Delivery</div>
+          <p class="benefit-card__desc">We ship quickly and keep you informed every step of the way. Your order arrives safely at your door.</p>
+        </div>
+
+        <!-- ✏️ BENEFIT 2 -->
+        <div class="benefit-card">
+          <div class="benefit-card__icon">💳</div>
+          <div class="benefit-card__title">Pay on Delivery</div>
+          <p class="benefit-card__desc">No upfront payment needed. Inspect your order when it arrives and pay only when you're satisfied.</p>
+        </div>
+
+        <!-- ✏️ BENEFIT 3 -->
+        <div class="benefit-card">
+          <div class="benefit-card__icon">🔒</div>
+          <div class="benefit-card__title">Quality Guaranteed</div>
+          <p class="benefit-card__desc">Every product is carefully packed and quality-checked before it leaves our warehouse. 100% satisfaction.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+       ❓ HOW COD WORKS
+       =========================================================== -->
+  <section class="section how-it-works" id="how-it-works">
+    <div class="container">
+      <div class="section-head">
+        <p class="overline">The Process</p>
+        <h2 class="headline">How Cash on Delivery works</h2>
+        <p class="lead" style="margin-top:12px;">Simple, safe, and hassle-free — just 3 steps.</p>
+      </div>
+      <div class="steps">
+
+        <!-- ✏️ STEP 1 — change titles / descriptions if needed -->
+        <div class="step">
+          <div class="step__num">1</div>
+          <div class="step__title">Place Your Order</div>
+          <p class="step__desc">Fill in your details and choose your preferred variant. No credit card or payment info needed.</p>
+        </div>
+
+        <!-- ✏️ STEP 2 -->
+        <div class="step">
+          <div class="step__num">2</div>
+          <div class="step__title">We Deliver to You</div>
+          <p class="step__desc">Our team packs your order and ships it directly to your address. You'll receive a tracking update.</p>
+        </div>
+
+        <!-- ✏️ STEP 3 -->
+        <div class="step">
+          <div class="step__num">3</div>
+          <div class="step__title">Pay on Arrival</div>
+          <p class="step__desc">When the delivery arrives, hand over the cash and enjoy your product. No risks, no hassles.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+       📋 ORDER SECTION
+       =========================================================== -->
+  <section class="section order-section" id="order">
+    <div class="container">
+      <div class="section-head">
+        <p class="overline">Order Now</p>
+        <h2 class="headline">Reserve yours today</h2>
+        <p class="lead" style="margin-top:12px;">Fill in the form below — our team will confirm your order shortly.</p>
+      </div>
+
+      <div class="order-grid">
+
+        <!-- ORDER FORM -->
+        <div class="form-card">
+          <form id="orderForm" novalidate>
+
+            <p class="form-section-title">Contact Information</p>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="customer_name">Full Name <span>*</span></label>
+                <input class="form-input" type="text" id="customer_name" name="customer_name" placeholder="Jane Doe" autocomplete="name" />
+                <span class="field-error" id="err-customer_name">Please enter your name.</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="phone">Phone Number <span>*</span></label>
+                <input class="form-input" type="tel" id="phone" name="phone" placeholder="+1 555 000 0000" autocomplete="tel" />
+                <span class="field-error" id="err-phone">Please enter a valid phone number.</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="email">Email Address</label>
+              <input class="form-input" type="email" id="email" name="email" placeholder="jane@example.com" autocomplete="email" />
+              <span class="field-error" id="err-email">Please enter a valid email address.</span>
+            </div>
+
+            <p class="form-section-title">Delivery Address</p>
+
+            <div class="form-group">
+              <label class="form-label" for="country">Country <span>*</span></label>
+              <select class="form-select" id="country" name="country">
+                <!-- ✏️ DEFAULT_COUNTRY — "United States" is selected by default -->
+                <option value="">Select a country…</option>
+                <option value="United States" selected>United States</option>
+                <option value="United Kingdom">United Kingdom</option>
+                <option value="Canada">Canada</option>
+                <option value="Australia">Australia</option>
+                <option value="Germany">Germany</option>
+                <option value="France">France</option>
+                <option value="Italy">Italy</option>
+                <option value="Spain">Spain</option>
+                <option value="Netherlands">Netherlands</option>
+                <option value="UAE">UAE</option>
+                <option value="Saudi Arabia">Saudi Arabia</option>
+                <option value="Morocco">Morocco</option>
+                <option value="Egypt">Egypt</option>
+                <option value="Brazil">Brazil</option>
+                <option value="Mexico">Mexico</option>
+                <option value="India">India</option>
+                <option value="Pakistan">Pakistan</option>
+                <option value="Other">Other</option>
+              </select>
+              <span class="field-error" id="err-country">Please select your country.</span>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="city">City <span>*</span></label>
+                <input class="form-input" type="text" id="city" name="city" placeholder="New York" autocomplete="address-level2"/>
+                <span class="field-error" id="err-city">Please enter your city.</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="address">Street Address <span>*</span></label>
+                <input class="form-input" type="text" id="address" name="address" placeholder="123 Main St, Apt 4" autocomplete="street-address"/>
+                <span class="field-error" id="err-address">Please enter your address.</span>
+              </div>
+            </div>
+
+            <p class="form-section-title">Product Options</p>
+
+            <!-- ✏️ VARIANTS — add or remove .variant-pill elements -->
+            <div class="form-group">
+              <label class="form-label">Variant <span>*</span></label>
+              <div class="variant-group" id="variantGroup">
+                <div class="variant-pill selected" data-value="Variant A">Variant A</div>
+                <div class="variant-pill" data-value="Variant B">Variant B</div>
+                <div class="variant-pill" data-value="Variant C">Variant C</div>
+              </div>
+              <span class="field-error" id="err-variant">Please select a variant.</span>
+              <input type="hidden" id="product_variant" name="product_variant" value="Variant A"/>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="qty">Quantity</label>
+              <div class="qty-stepper">
+                <button type="button" class="qty-btn" id="qtyMinus">−</button>
+                <input class="qty-input" type="number" id="qty" name="qty" value="1" min="1" max="99" />
+                <button type="button" class="qty-btn" id="qtyPlus">+</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="notes">Order Notes <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+              <textarea class="form-textarea" id="notes" name="notes" placeholder="Any special instructions, delivery preferences, etc."></textarea>
+            </div>
+
+            <!-- SUCCESS / ERROR BANNERS -->
+            <div class="banner banner--success" id="bannerSuccess">
+              <div class="banner__icon">🎉</div>
+              <div class="banner__text">
+                Order placed successfully!
+                <small>Thank you! Our team will contact you shortly to confirm your delivery.</small>
+              </div>
+            </div>
+            <div class="banner banner--error" id="bannerError">
+              <div class="banner__icon">⚠️</div>
+              <div class="banner__text">
+                Something went wrong.
+                <small>Please check your details and try again. If the issue persists, contact us directly.</small>
+              </div>
+            </div>
+
+            <div style="margin-top:28px;">
+              <button type="submit" class="btn btn--primary btn--full btn--large" id="submitBtn">
+                <span id="submitLabel">Place Order — Pay on Delivery</span>
+              </button>
+            </div>
+
+          </form>
+        </div><!-- /form-card -->
+
+        <!-- ORDER SUMMARY -->
+        <div class="summary-card">
+          <div class="summary-card__title">Order Summary</div>
+
+          <!-- ✏️ PRODUCT_NAME in summary -->
+          <div class="summary-row">
+            <span class="summary-row--label" id="summaryProductName">YOUR PRODUCT NAME</span>
+            <!-- ✏️ PRICE_PER_UNIT / CURRENCY shown in summary -->
+            <span id="summaryUnitPrice">$49</span>
+          </div>
+
+          <div class="summary-row">
+            <span class="summary-row--label">Variant</span>
+            <span id="summaryVariant">Variant A</span>
+          </div>
+
+          <div class="summary-row">
+            <span class="summary-row--label">Quantity</span>
+            <span id="summaryQty">1</span>
+          </div>
+
+          <div class="summary-row">
+            <span class="summary-row--label">Shipping</span>
+            <span style="color:var(--accent);font-weight:600;">FREE</span>
+          </div>
+
+          <div class="summary-row summary-row--total">
+            <span>Total</span>
+            <span id="summaryTotal">$49</span>
+          </div>
+
+          <div class="cod-badge">
+            <div class="cod-badge__icon">💵</div>
+            <div>Cash on Delivery — No payment required until your order arrives.</div>
+          </div>
+
+          <!-- Trust signals -->
+          <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;gap:8px;font-size:.875rem;color:var(--text-muted);">
+              <span>🔐</span> Secure & private form
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:.875rem;color:var(--text-muted);">
+              <span>🚚</span> Fast, tracked shipping
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:.875rem;color:var(--text-muted);">
+              <span>⭐</span> Satisfaction guaranteed
+            </div>
+          </div>
+        </div><!-- /summary-card -->
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+       ❓ FAQ
+       =========================================================== -->
+  <section class="section section--tight" id="faq">
+    <div class="container">
+      <div class="section-head">
+        <p class="overline">FAQ</p>
+        <h2 class="headline">Common questions</h2>
+      </div>
+      <div class="faq-list">
+
+        <!-- ✏️ FAQ items — change questions and answers freely -->
+        <div class="faq-item">
+          <button class="faq-question" type="button">
+            How does Cash on Delivery work?
+            <div class="faq-icon">+</div>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">With Cash on Delivery (COD), you place your order without any upfront payment. We ship your product to your address, and when the delivery arrives you simply hand over the cash to the courier. No credit card, no online payment — it's that simple.</div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" type="button">
+            How long does delivery take?
+            <div class="faq-icon">+</div>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">Delivery typically takes 3–7 business days depending on your location. Once your order is confirmed, you will receive a notification with an estimated delivery window and tracking information.</div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" type="button">
+            What if I want to return my order?
+            <div class="faq-icon">+</div>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">We offer hassle-free returns within 14 days of delivery. If there is any issue with your product, simply contact our support team and we will arrange a pickup and full refund or replacement — no questions asked.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===========================================================
+       🔻 FOOTER
+       =========================================================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__inner">
+        <!-- ✏️ STORE_NAME in footer -->
+        <div class="footer__logo">YOUR STORE NAME</div>
+        <div class="footer__copy">© <span id="footerYear"></span> · All rights reserved</div>
+        <div class="footer__links">
+          <!-- ✏️ Add real links to privacy policy / terms if you have them -->
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Contact</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- ===========================================================
+       ⚙️  JAVASCRIPT
+       =========================================================== -->
+  <script>
+    /* ============================================================
+       🔧  STORE CONFIGURATION — EDIT THESE VALUES
+       ============================================================ */
+    const CONFIG = {
+      STORE_NAME:          "YOUR STORE NAME",
+      PRODUCT_NAME:        "YOUR PRODUCT NAME",
+      PRICE_PER_UNIT:      49,          // number only, no symbol
+      CURRENCY_SYMBOL:     "$",         // e.g. "$", "€", "£", "MAD", "AED"
+      SUPABASE_URL:        "https://mkftfdeihxwuymalspdd.supabase.co",
+      SUPABASE_KEY:        "sb_publishable_0vv8dS12Btojj9CiLoCFPg_e8tvJ1R9",
+      TABLE_NAME:          "orders",    // Supabase table name
+    };
+
+    /* ============================================================
+       INIT SUPABASE
+       ============================================================ */
+    const { createClient } = supabase;
+    const sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+
+    /* ============================================================
+       APPLY CONFIG TO DOM
+       ============================================================ */
+    function applyConfig() {
+      const fmt = (n) => CONFIG.CURRENCY_SYMBOL + n.toLocaleString();
+      document.getElementById('hero-price').textContent = fmt(CONFIG.PRICE_PER_UNIT);
+      document.getElementById('summaryProductName').textContent = CONFIG.PRODUCT_NAME;
+      document.getElementById('summaryUnitPrice').textContent = fmt(CONFIG.PRICE_PER_UNIT);
+      document.getElementById('summaryTotal').textContent = fmt(CONFIG.PRICE_PER_UNIT);
+      document.getElementById('footerYear').textContent = new Date().getFullYear();
+    }
+    applyConfig();
+
+    /* ============================================================
+       ORDER SUMMARY — live updates
+       ============================================================ */
+    let currentQty = 1;
+    let currentVariant = "Variant A";
+
+    function updateSummary() {
+      const total = CONFIG.PRICE_PER_UNIT * currentQty;
+      const fmt = (n) => CONFIG.CURRENCY_SYMBOL + n.toLocaleString();
+      document.getElementById('summaryQty').textContent = currentQty;
+      document.getElementById('summaryVariant').textContent = currentVariant;
+      document.getElementById('summaryTotal').textContent = fmt(total);
+    }
+
+    /* QTY STEPPER */
+    const qtyInput = document.getElementById('qty');
+    document.getElementById('qtyMinus').addEventListener('click', () => {
+      if (currentQty > 1) { currentQty--; qtyInput.value = currentQty; updateSummary(); }
+    });
+    document.getElementById('qtyPlus').addEventListener('click', () => {
+      if (currentQty < 99) { currentQty++; qtyInput.value = currentQty; updateSummary(); }
+    });
+    qtyInput.addEventListener('input', () => {
+      let v = parseInt(qtyInput.value) || 1;
+      v = Math.max(1, Math.min(99, v));
+      currentQty = v;
+      qtyInput.value = v;
+      updateSummary();
+    });
+
+    /* VARIANT PILLS */
+    document.querySelectorAll('.variant-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.variant-pill').forEach(p => p.classList.remove('selected'));
+        pill.classList.add('selected');
+        currentVariant = pill.dataset.value;
+        document.getElementById('product_variant').value = currentVariant;
+        document.getElementById('err-variant').classList.remove('visible');
+        updateSummary();
+      });
+    });
+
+    /* ============================================================
+       FAQ ACCORDION
+       ============================================================ */
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.faq-item');
+        const isOpen = item.classList.contains('open');
+        document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+        if (!isOpen) item.classList.add('open');
+      });
+    });
+
+    /* ============================================================
+       FORM VALIDATION
+       ============================================================ */
+    function showError(fieldId, show) {
+      const input = document.getElementById(fieldId);
+      const err   = document.getElementById('err-' + fieldId);
+      if (!input || !err) return;
+      input.classList.toggle('error', show);
+      err.classList.toggle('visible', show);
+    }
+
+    function validateForm() {
+      let valid = true;
+
+      const name = document.getElementById('customer_name').value.trim();
+      showError('customer_name', !name);
+      if (!name) valid = false;
+
+      const phone = document.getElementById('phone').value.trim();
+      showError('phone', !phone);
+      if (!phone) valid = false;
+
+      const email = document.getElementById('email').value.trim();
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showError('email', true); valid = false;
+      } else {
+        showError('email', false);
+      }
+
+      const country = document.getElementById('country').value;
+      showError('country', !country);
+      if (!country) valid = false;
+
+      const city = document.getElementById('city').value.trim();
+      showError('city', !city);
+      if (!city) valid = false;
+
+      const address = document.getElementById('address').value.trim();
+      showError('address', !address);
+      if (!address) valid = false;
+
+      const variant = document.getElementById('product_variant').value;
+      const errVariant = document.getElementById('err-variant');
+      if (!variant) {
+        errVariant.classList.add('visible');
+        valid = false;
+      } else {
+        errVariant.classList.remove('visible');
+      }
+
+      return valid;
+    }
+
+    /* Clear error on input */
+    ['customer_name','phone','email','city','address'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', () => showError(id, false));
+    });
+    document.getElementById('country').addEventListener('change', () => showError('country', false));
+
+    /* ============================================================
+       FORM SUBMIT → SUPABASE INSERT
+       ============================================================ */
+    document.getElementById('orderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Hide banners
+      document.getElementById('bannerSuccess').classList.remove('visible');
+      document.getElementById('bannerError').classList.remove('visible');
+
+      if (!validateForm()) return;
+
+      const btn   = document.getElementById('submitBtn');
+      const label = document.getElementById('submitLabel');
+      btn.disabled = true;
+      label.textContent = 'Placing order…';
+
+      const payload = {
+        customer_name:    document.getElementById('customer_name').value.trim(),
+        phone:            document.getElementById('phone').value.trim(),
+        email:            document.getElementById('email').value.trim() || null,
+        city:             document.getElementById('city').value.trim(),
+        address:          document.getElementById('address').value.trim(),
+        country:          document.getElementById('country').value,
+        product_name:     CONFIG.PRODUCT_NAME,
+        product_variant:  document.getElementById('product_variant').value,
+        quantity:         currentQty,
+        notes:            document.getElementById('notes').value.trim() || null,
+        status:           'pending',
+      };
+
+      try {
+        const { error } = await sb.from(CONFIG.TABLE_NAME).insert([payload]);
+
+        if (error) throw error;
+
+        // SUCCESS
+        document.getElementById('bannerSuccess').classList.add('visible');
+        document.getElementById('orderForm').reset();
+        currentQty = 1;
+        qtyInput.value = 1;
+        currentVariant = 'Variant A';
+        document.getElementById('product_variant').value = 'Variant A';
+        document.querySelectorAll('.variant-pill').forEach(p => p.classList.remove('selected'));
+        document.querySelector('.variant-pill[data-value="Variant A"]').classList.add('selected');
+        updateSummary();
+        document.getElementById('bannerSuccess').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        label.textContent = 'Order Placed ✓';
+
+      } catch (err) {
+        console.error('Supabase error:', err);
+        document.getElementById('bannerError').classList.add('visible');
+        label.textContent = 'Place Order — Pay on Delivery';
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
